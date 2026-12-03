@@ -1,0 +1,23 @@
+[general]
+name=GeoAmbiental
+qgisMinimumVersion=3.28
+qgisMaximumVersion=4.99
+description=GIS tools for environmental and forestry monitoring in QGIS.
+version=0.4.0
+author=GeoAmbiental
+email=nino@geomatica.pe
+about=QGIS plugin for environmental and forestry monitoring. Includes native Processing geoprocessing tools, CHIRPS Annual Precipitation (1981-2026 at 5566 m), an encrypted Google Earth Engine (GEE) Account Manager via QgsAuthManager, and a Tiled Batch Exporter with multi-account load distribution, concurrent task queue, and background monitoring. Contact: nino@geomatica.pe | +51 995664488.
+tracker=https://github.com/ninogeminipro-bot/GisAmbiental/issues
+repository=https://github.com/ninogeminipro-bot/GisAmbiental
+homepage=https://github.com/ninogeminipro-bot/GisAmbiental
+category=Vector
+tags=environmental,forestry,monitoring,buffer,rings,precipitation,chirps,tiling,accounts,gee,earth engine,processing,gis
+icon=icon.png
+experimental=False
+deprecated=False
+hasProcessingProvider=yes
+supportsQt6=True
+changelog=0.4.0 - Added the GEE Account Manager (encrypted tokens in QgsAuthManager) and Tiled Batch Export (Sentinel-2 / Landsat 8-9, Peru asset and QGIS grid preview, multi-account distribution, concurrent QgsTask queue, and resumable JSON order log).
+  0.3.0 - Added CHIRPS Annual Accumulated Precipitation tool using UCSB-CHG/CHIRPS/DAILY (1981-2026) at 5566 m spatial resolution with polygon layer or canvas extent input.
+  0.2.0 - Added GEE Dependency Installer and GEE Authentication tools to support Google Earth Engine workflows.
+  0.1.0 - Initial release of GeoAmbiental with the Multi-Distance Buffer tool (distance list and dissolve option).
