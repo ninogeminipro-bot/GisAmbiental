@@ -9,7 +9,7 @@
 <p>
   <img src="https://img.shields.io/badge/QGIS-3.28%2B%20(Qt5)-1472B8?style=for-the-badge&logo=qgis&logoColor=white" alt="QGIS 3.28+" />
   <img src="https://img.shields.io/badge/QGIS-4.x%20(Qt6)-37A592?style=for-the-badge&logo=qgis&logoColor=white" alt="QGIS 4.x" />
-  <img src="https://img.shields.io/badge/Versión-0.4.0-6AB43E?style=for-the-badge" alt="Versión 0.4.0" />
+  <img src="https://img.shields.io/badge/Versión-0.4.0-6AB43E?style=for-the-badge" alt="Versión 0.4.1" />
   <img src="https://img.shields.io/badge/Licencia-MIT-1472B8?style=for-the-badge" alt="Licencia MIT" />
 </p>
 
