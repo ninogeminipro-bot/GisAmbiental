@@ -8,7 +8,9 @@ import tempfile
 import zipfile
 from enum import IntEnum
 
-from qgis.core import QgsProcessingException
+from qgis.core import QgsMessageLog, QgsProcessingException
+
+from .qt_compat import QGIS_WARNING
 
 EXPORT_METHOD_LABELS = [
     "Descarga directa local (GeoTIFF)",
@@ -161,8 +163,15 @@ def _download_by_grid(ee_image, region_ee, scale, crs, out_path, context, feedba
                     if _save_download_response(resp.content, tile_path, tmp_dir):
                         downloaded = True
                         break
-                except Exception:
-                    continue
+                except Exception as exc:
+                    if feedback is not None:
+                        feedback.pushInfo(f"Reintentando tesela {idx} tras error: {exc}")
+                    else:
+                        QgsMessageLog.logMessage(
+                            f"Error descargando tesela {idx}: {exc}",
+                            "GeoAmbiental",
+                            QGIS_WARNING,
+                        )
             if downloaded:
                 tile_paths.append(tile_path)
 

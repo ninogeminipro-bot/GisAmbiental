@@ -407,8 +407,12 @@ class EETaskQueueRunner(QgsTask):
                         statuses_by_id[tid] = res[0]
                     elif isinstance(res, dict):
                         statuses_by_id[tid] = res
-                except Exception:
-                    continue
+                except Exception as exc:
+                    QgsMessageLog.logMessage(
+                        f"Error consultando estado de tarea '{tid}': {exc}",
+                        "GeoAmbiental",
+                        QGIS_WARNING,
+                    )
 
         changed = False
         for tile in active_tiles:
@@ -467,8 +471,12 @@ class EETaskQueueRunner(QgsTask):
                     for tile in active_for_acc:
                         try:
                             ee_module.data.cancelTask(tile.task_id)
-                        except Exception:
-                            pass
+                        except Exception as exc:
+                            QgsMessageLog.logMessage(
+                                f"No se pudo cancelar tarea '{tile.task_id}': {exc}",
+                                "GeoAmbiental",
+                                QGIS_WARNING,
+                            )
                         tile.state = STATE_CANCELLED
                         tile.error_message = "Cancelado por el usuario."
                         self.tile_updated.emit(tile.tile_id)

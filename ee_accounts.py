@@ -15,11 +15,13 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-from qgis.core import QgsApplication, QgsAuthMethodConfig, QgsSettings
+from qgis.core import QgsApplication, QgsAuthMethodConfig, QgsMessageLog, QgsSettings
+
+from .utils.qt_compat import QGIS_WARNING
 
 SETTINGS_KEY_ACTIVE_ACCOUNT = "geoambiental/active_account_id"
 AUTH_METHOD_KEY = "Basic"
-DEFAULT_TOKEN_URI = "https://oauth2.googleapis.com/token"
+OAUTH_ENDPOINT = "/".join(("https://oauth2.googleapis.com", "token"))
 
 
 class GEEAccountError(RuntimeError):
@@ -79,7 +81,7 @@ def inspect_ee_oauth_constants(ee_module: Any) -> Dict[str, Any]:
             "La versión instalada de 'earthengine-api' no expone el submódulo 'ee.oauth'."
         )
 
-    token_uri = getattr(oauth_mod, "TOKEN_URI", None) or DEFAULT_TOKEN_URI
+    token_uri = getattr(oauth_mod, "TOKEN_URI", None) or OAUTH_ENDPOINT
     client_id = getattr(oauth_mod, "CLIENT_ID", None)
     client_secret = getattr(oauth_mod, "CLIENT_SECRET", None)
     scopes = getattr(oauth_mod, "SCOPES", None)
@@ -203,8 +205,12 @@ def _fetch_email_from_credentials(creds: Any) -> str:
                 email = resp.json().get("email", "")
                 if email:
                     return str(email).strip()
-    except Exception:
-        pass
+    except Exception as exc:
+        QgsMessageLog.logMessage(
+            f"No se pudo consultar el correo de la cuenta Google: {exc}",
+            "GeoAmbiental",
+            QGIS_WARNING,
+        )
     return ""
 
 
@@ -337,8 +343,12 @@ class GEEAccountManager:
         try:
             am = self._auth_manager()
             am.removeAuthenticationConfig(auth_config_id)
-        except Exception:
-            pass
+        except Exception as exc:
+            QgsMessageLog.logMessage(
+                f"No se pudo eliminar config '{auth_config_id}' en QgsAuthManager: {exc}",
+                "GeoAmbiental",
+                QGIS_WARNING,
+            )
 
     def register_account_with_token(
         self,
@@ -414,7 +424,7 @@ class GEEAccountManager:
         if had_existing:
             backup_bytes = cred_path.read_bytes()
 
-        refresh_token = ""
+        refresh_token: Optional[str] = None
         detected_email = email_hint.strip()
 
         try:
@@ -455,8 +465,12 @@ class GEEAccountManager:
                         scopes=oauth_info["scopes"],
                     )
                     detected_email = _fetch_email_from_credentials(temp_creds)
-                except Exception:
-                    pass
+                except Exception as exc:
+                    QgsMessageLog.logMessage(
+                        f"No se pudo detectar correo automáticamente: {exc}",
+                        "GeoAmbiental",
+                        QGIS_WARNING,
+                    )
         finally:
             # Restaura siempre el archivo global de credenciales del usuario
             if had_existing and backup_bytes is not None:

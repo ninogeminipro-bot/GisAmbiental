@@ -30,6 +30,7 @@ from ..utils.qt_compat import (
     QFRAME_STYLED_PANEL,
     QGIS_CRITICAL,
     QGIS_SUCCESS,
+    QGIS_WARNING,
     QGSTASK_CAN_CANCEL,
     WINDOW_CONTEXT_HELP_HINT,
 )
@@ -189,8 +190,12 @@ class GEEAuthDialog(QDialog):
                 cred_path = ee.oauth.get_credentials_path()
                 if cred_path and os.path.exists(cred_path):
                     return True
-            except Exception:
-                pass
+            except Exception as exc:
+                QgsMessageLog.logMessage(
+                    f"No se pudo verificar credenciales locales de GEE: {exc}",
+                    LOG_TAG,
+                    QGIS_WARNING,
+                )
         except ImportError:
             pass
         return False

@@ -5,10 +5,15 @@ import os
 import sys
 import tempfile
 
+from qgis.core import QgsMessageLog
 from qgis.PyQt.QtCore import QCoreApplication, QProcess
 from qgis.PyQt.QtWidgets import QDialog, QLabel, QPushButton, QTextEdit, QVBoxLayout
 
-from ..utils.qt_compat import WINDOW_CONTEXT_HELP_HINT, qprocess_merged_channels
+from ..utils.qt_compat import (
+    QGIS_WARNING,
+    WINDOW_CONTEXT_HELP_HINT,
+    qprocess_merged_channels,
+)
 
 
 def resolve_qgis_python_target():
@@ -21,8 +26,12 @@ def resolve_qgis_python_target():
             target_dir = os.path.join(settings_dir, "python")
             os.makedirs(target_dir, exist_ok=True)
             return target_dir
-    except Exception:
-        pass
+    except Exception as exc:
+        QgsMessageLog.logMessage(
+            f"No se pudo determinar la carpeta python del perfil: {exc}",
+            "GeoAmbiental",
+            QGIS_WARNING,
+        )
     return ""
 
 

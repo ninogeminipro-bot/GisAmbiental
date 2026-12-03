@@ -132,5 +132,9 @@ def background_gee_initialize(force=False):
     try:
         task = GEEInitTask(force=force)
         QgsApplication.taskManager().addTask(task)
-    except Exception:
-        pass
+    except Exception as exc:
+        QgsMessageLog.logMessage(
+            f"No se pudo lanzar tarea GEE en segundo plano: {exc}",
+            LOG_TAG,
+            QGIS_WARNING,
+        )
